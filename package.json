@@ -1,0 +1,52 @@
+{
+  "name": "meansrace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Does e-means really get there faster than k-means? Lloyd's k-means, classic mini-batch k-means and e-means race on the same 2D points from the same starting centroids, with loss against epochs of work, in the browser. The e-means implementation is checked against the Faiss reference.",
+  "keywords": [
+    "simulation",
+    "k-means",
+    "e-means",
+    "clustering",
+    "mini-batch",
+    "lloyds-algorithm",
+    "faiss",
+    "canvas",
+    "typescript",
+    "visualization"
+  ],
+  "author": "Mehmet Burak Taşkaya (https://github.com/MehmetBurakTaskaya)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "measure": "tsx scripts/measure.ts",
+    "validate": "tsx scripts/validate.ts",
+    "capture": "node scripts/capture.mjs"
+  },
+  "homepage": "https://mehmetburaktaskaya.github.io/meansrace/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MehmetBurakTaskaya/meansrace.git"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "playwright-core": "^1.65.1",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
