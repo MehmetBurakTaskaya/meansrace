@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <rect width="1280" height="640" fill="#101216" />
+  <g font-family="'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif">
+    <text x="72" y="124" font-size="58" font-weight="800" letter-spacing="-2" fill="#e9eaed">Does e-means really</text>
+    <text x="72" y="190" font-size="58" font-weight="800" letter-spacing="-2" fill="#e9eaed">get there faster</text>
+    <text x="72" y="256" font-size="58" font-weight="800" letter-spacing="-2" fill="#e9eaed">than k-means?</text>
+    <text x="72" y="340" font-size="27" font-weight="600" fill="#9aa1ae">Same points, same starting centroids,</text>
+    <text x="72" y="378" font-size="27" font-weight="600" fill="#9aa1ae">300 starts: a median of 2 epochs to reach</text>
+    <text x="72" y="416" font-size="27" font-weight="600" fill="#9aa1ae">what Lloyd’s k-means reaches in 15.</text>
+    <text x="72" y="486" font-size="32" font-weight="800" fill="#ff9254">Checked against the Faiss reference.</text>
+    <text x="72" y="584" font-size="22" font-weight="600" fill="#9aa1ae">Meansrace · mehmetburaktaskaya.github.io/meansrace</text>
+    <text x="1196" y="196" font-size="20" font-weight="700" text-anchor="end" fill="#7db1ee">Lloyd</text>
+    <text x="1196" y="356" font-size="20" font-weight="700" text-anchor="end" fill="#5fcaa2">mini-batch</text>
+    <text x="1196" y="452" font-size="20" font-weight="700" text-anchor="end" fill="#ea8fc6">e-means</text>
+  </g>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M760 420H1210" stroke="#ff9254" stroke-width="3" stroke-dasharray="12 8" />
+    <path d="M900 120L960 250L1010 330L1060 380L1110 405L1160 416L1210 420" stroke="#7db1ee" stroke-width="5" />
+    <path d="M760 250C800 330 860 370 930 384S1020 392 1050 394" stroke="#5fcaa2" stroke-width="5" />
+    <path d="M760 300C790 380 830 408 880 418S960 426 1010 430L1050 432" stroke="#ea8fc6" stroke-width="5" />
+    <path d="M760 100V500H1210" stroke="#2d323c" stroke-width="3" />
+  </g>
+  <circle cx="884" cy="419" r="9" fill="#ea8fc6" stroke="#101216" stroke-width="3" />
+  <circle cx="1210" cy="420" r="9" fill="#7db1ee" stroke="#101216" stroke-width="3" />
+</svg>
