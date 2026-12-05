@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meansrace: does e-means really get there faster than k-means?</title>
+    <meta
+      name="description"
+      content="Lloyd’s k-means, classic mini-batch k-means and e-means cluster the same 2D points from the same starting centroids. One chart shows loss against epochs of work, and a few hundred seeds show whether the published speed-up holds at this small scale."
+    />
+    <meta name="author" content="Mehmet Burak Taşkaya" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content="Does e-means really get there faster than k-means?" />
+    <meta
+      property="og:description"
+      content="Three clustering methods, the same points, the same starting centroids. Loss against epochs of work, with e-means reimplemented and checked against the Faiss reference."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://mehmetburaktaskaya.github.io/meansrace/social-preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      // Decided before the first paint, so a dark-mode visitor is not shown a white page first.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#stage">Skip to the simulation</a>
+
+    <header class="masthead">
+      <div class="masthead-text">
+        <h1>Does e-means really get there faster than k-means?</h1>
+        <p class="deck">
+          k-means sorts points into groups by moving a handful of centre points, the centroids,
+          until every point is close to one of them. A paper from November 2026 describes a new way
+          of doing it, e-means, and reports that it is as good after about two passes over the data
+          as the textbook method is after twenty-five. Below, both of them and an older fast method
+          work on the same points from the same start.
+        </p>
+      </div>
+      <button class="quiet" id="theme-toggle" type="button" aria-label="Switch colour theme">
+        <span id="theme-label">Dark</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="stage" id="stage" aria-label="Simulation">
+        <div class="transport">
+          <button class="primary" id="play" type="button" aria-keyshortcuts="Space">Pause</button>
+          <button id="step-update" type="button" aria-keyshortcuts=".">One update</button>
+          <button id="step-epoch" type="button" aria-keyshortcuts="/">One epoch</button>
+          <button id="finish" type="button" aria-keyshortcuts="S">Skip to the end</button>
+          <div class="stepper" role="group" aria-label="Speed">
+            <button id="slower" type="button" aria-label="Slower" aria-keyshortcuts="[">−</button>
+            <output id="rate" aria-live="off"></output>
+            <button id="faster" type="button" aria-label="Faster" aria-keyshortcuts="]">+</button>
+          </div>
+          <button id="restart" type="button" aria-keyshortcuts="R">Restart</button>
+
+          <div class="seed">
+            <label for="seed">Seed</label>
+            <input id="seed" type="number" min="0" max="999999" step="1" inputmode="numeric" />
+            <button id="reseed" type="button" aria-keyshortcuts="N">New seed</button>
+          </div>
+        </div>
+
+        <p class="clock" id="clock"></p>
+
+        <div id="race-area">
+          <div id="lanes"></div>
+          <div class="race">
+            <p class="chart-caption" id="chart-caption">
+              Loss against work. The loss is the mean squared distance from each point to its
+              nearest centroid, measured on all points; lower is better. It is drawn as a percentage
+              above the loss Lloyd’s k-means ends on (dashed line). Work is counted in epochs: one
+              epoch is as many point-to-centroid comparisons as one pass over all points. The axis
+              is stretched at the start, so that 0.1 to 1 epoch takes as much room as 1 to 10. A
+              flag marks where a lane first got to the dashed line.
+            </p>
+            <canvas id="chart-canvas" role="img"></canvas>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict" aria-live="polite">
+          <p class="verdict-line" id="verdict-line"></p>
+          <p class="verdict-detail" id="verdict-detail"></p>
+        </div>
+
+        <div class="tries" aria-label="Setups to try">
+          <span class="tries-label">Try</span>
+          <button type="button" data-preset="twoblobs">Two blobs, 8 clusters</button>
+          <button type="button" data-preset="unequal">Blobs of unequal size</button>
+          <button type="button" data-preset="elongated">Elongated clusters</button>
+          <button type="button" data-preset="uniform">Uniform noise</button>
+          <button type="button" data-preset="large">30,000 points, 40 clusters</button>
+          <button type="button" data-preset="oneepoch">A budget of one epoch</button>
+          <button type="button" data-preset="plusplus">Unequal blobs, k-means++ start</button>
+          <button type="button" data-preset="revival">16 clusters with revival on</button>
+        </div>
+
+        <div class="actions">
+          <button id="copy-link" type="button">Copy link to this setup</button>
+          <button id="reset" type="button">Reset</button>
+          <button id="shortcuts-open" type="button" aria-keyshortcuts="?">
+            Keyboard shortcuts
+          </button>
+        </div>
+
+        <div class="legend" aria-label="Legend">
+          <ul>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="5"
+                  fill="var(--cluster-1)"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                />
+              </svg>
+              <span>A centroid; points have the colour of their nearest one</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 30 16" aria-hidden="true">
+                <rect x="1.5" y="9.5" width="5" height="5" fill="none" stroke="currentColor" />
+                <path
+                  d="M6 11C12 9 16 3 28 4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+              </svg>
+              <span>Where it started and the path it took</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 3l10 10M13 3L3 13" stroke="var(--accent)" stroke-width="2.25" />
+              </svg>
+              <span>A dead cluster: no point is nearest to it</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <circle
+                  cx="10"
+                  cy="10"
+                  r="8.5"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="2"
+                />
+                <circle
+                  cx="10"
+                  cy="10"
+                  r="4.5"
+                  fill="var(--cluster-2)"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                />
+              </svg>
+              <span>A cluster that was revived (e-means, when switched on)</span>
+            </li>
+          </ul>
+          <p>
+            The three lanes hold the same points and start from the same centroids. The two
+            mini-batch lanes are also fed the same batches in the same order. A cluster has the same
+            colour in every lane, so the lanes can be compared centroid by centroid.
+          </p>
+        </div>
+      </section>
+
+      <aside class="rail" aria-label="Settings">
+        <h2>Settings</h2>
+        <div class="field">
+          <label for="dataset">Data set</label>
+          <select id="dataset"></select>
+          <p class="field-note" id="dataset-note"></p>
+        </div>
+        <div class="field">
+          <label for="points">Number of points</label>
+          <select id="points"></select>
+        </div>
+        <div class="field">
+          <label for="clusters">Clusters (<var>k</var>)</label>
+          <input id="clusters" type="number" min="2" max="64" step="1" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="epochs">Epochs for the two mini-batch lanes</label>
+          <select id="epochs"></select>
+          <p class="field-note">Lloyd’s k-means always gets 25, the yardstick used in the paper.</p>
+        </div>
+        <div class="field">
+          <label for="init">Starting centroids</label>
+          <select id="init">
+            <option value="random">Random points (as in the reference)</option>
+            <option value="plusplus">k-means++</option>
+          </select>
+        </div>
+        <div class="field check">
+          <input id="revival" type="checkbox" />
+          <label for="revival">Revive dead clusters in e-means</label>
+          <p class="field-note">
+            Off is what the reference code does for 2D data. On uses its threshold for higher
+            dimensions.
+          </p>
+        </div>
+        <p class="recipe" id="recipe"></p>
+      </aside>
+
+      <section class="panel study" id="study" aria-labelledby="study-title">
+        <div class="panel-head">
+          <h2 id="study-title">One start proves little</h2>
+          <p>
+            Where k-means ends up depends on where its centroids start, so a single run can flatter
+            any method. Here the three methods are run again from many different starts on the data
+            set chosen above, in a background thread. Every dot is the final loss of one run:
+            Lloyd’s k-means after 25 epochs, the other two after their budget. The tick in each row
+            is the median run, the one with as many runs to its left as to its right.
+          </p>
+        </div>
+        <div class="panel-controls">
+          <button class="primary" id="study-run" type="button">Run again</button>
+          <p id="study-status" role="status"></p>
+        </div>
+        <canvas id="study-canvas" role="img"></canvas>
+        <p class="chart-note">
+          Dots to the right of the dashed line ended more than 10% above the lowest loss any of
+          these runs reached. Such a run has settled into a clearly worse arrangement of the
+          centroids, a bad local minimum, from which small moves no longer help.
+        </p>
+        <div class="trio" id="study-grid"></div>
+        <p class="chart-note">
+          “Reach Lloyd’s loss” means a loss within 0.1% of what Lloyd’s k-means has after 25 epochs
+          from the same start. For Lloyd’s own row it is the first epoch at which it is that close
+          to where it will end. For the two mini-batch methods it is the smallest budget, out of 1,
+          1.5, 2, 2.5, 3, 4, 5, 7, 10, 15 and 25 epochs, whose finished run is that close; every
+          budget is a run of its own.
+        </p>
+        <p class="panel-summary" id="study-summary"></p>
+      </section>
+
+      <section class="panel how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="prose">
+          <div>
+            <h3>The problem</h3>
+            <p>
+              There are <var>n</var> points and <var>k</var> centroids. Every point belongs to the
+              centroid nearest to it, and the aim is to place the centroids so that the points are
+              as close to their own centroid as possible. The number to make small is the loss:
+            </p>
+            <p class="equation">
+              loss = (1 / <var>n</var>) · Σ<sub>i</sub> min<sub>j</sub> ‖<var>x</var><sub>i</sub> −
+              <var>c</var><sub>j</sub>‖²
+            </p>
+            <p>
+              Here <var>x</var><sub>i</sub> is point number <var>i</var>, <var>c</var
+              ><sub>j</sub> is centroid number <var>j</var>, the double bars are the distance
+              between the two, “min<sub>j</sub>” picks the nearest centroid, and Σ adds up over all
+              points. In words: the average squared distance from a point to its nearest centroid.
+              An epoch is one pass over all <var>n</var> points; the lanes are compared by how many
+              epochs of looking at points they have used.
+            </p>
+
+            <h3>Lloyd’s k-means</h3>
+            <p>
+              The textbook method. Give every point to its nearest centroid, then move every
+              centroid to the average of its points, and repeat. One update needs all the points, so
+              it costs a whole epoch. An update can never raise the loss, and the method stops
+              improving once no point changes hands. That resting place is a local minimum: no small
+              move makes it better, but a different arrangement might be. It gets 25 epochs here,
+              because the e-means paper compares against k-means after 25.
+            </p>
+
+            <h3>Mini-batch k-means</h3>
+            <p>
+              Sculley’s method from 2010 looks at a small batch of points, moves the centroids a
+              little, and takes the next batch. Each centroid counts the points it has been given so
+              far, <var>v</var>, and moves towards every new point <var>x</var> by one part in
+              <var>v</var>:
+            </p>
+            <p class="equation">
+              <var>c</var> ← <var>c</var> + (<var>x</var> − <var>c</var>) / <var>v</var>
+            </p>
+            <p>
+              This keeps the centroid at the plain average of every point it was ever given,
+              including the ones from the first batches, when the centroids were still badly placed.
+              The moves shrink for good as <var>v</var> grows. The method has no rule for the batch
+              size; here it gets the one e-means uses.
+            </p>
+
+            <h3>e-means</h3>
+            <p>
+              e-means also works in batches, but each cluster <var>j</var> keeps two running
+              averages: <var>N</var><sub>j</sub>, how many points it tends to receive, and
+              <var>S</var><sub>j</sub>, the sum of those points. After every batch
+            </p>
+            <p class="equation">
+              <var>N</var><sub>j</sub> ← (1 − <var>α</var>) <var>N</var><sub>j</sub> + <var>α</var>
+              <var>n</var><sub>j</sub><br />
+              <var>S</var><sub>j</sub> ← (1 − <var>α</var>) <var>S</var><sub>j</sub> + <var>α</var>
+              <var>s</var><sub>j</sub><br />
+              <var>c</var><sub>j</sub> = <var>S</var><sub>j</sub> / <var>N</var><sub>j</sub>
+            </p>
+            <p>
+              where <var>n</var><sub>j</sub> is the number of points in the batch that went to
+              cluster <var>j</var>, <var>s</var><sub>j</sub> is their sum, and <var>α</var> (alpha)
+              is the step size, a number between 0 and 1 that says how much of the old average is
+              replaced by the new batch. This is an exponential moving average: what a batch
+              contributed fades by the factor 1 − <var>α</var> with every later batch, so the early,
+              badly placed assignments are forgotten instead of being carried along.
+            </p>
+            <p>Three more things belong to the method.</p>
+            <ul>
+              <li>
+                The step size shrinks during the run along half a cosine wave, from its starting
+                value <var>α</var><sub>0</sub> down to a tenth of it.
+              </li>
+              <li>
+                A closing step: at the end of the last epoch every centroid is set to the plain
+                average of the points it was given during that epoch. Those assignments were already
+                made, so this costs no further pass. In the chart it shows as a vertical drop at the
+                end of the e-means line.
+              </li>
+              <li>
+                Revival: every five updates, a cluster whose running count
+                <var>N</var><sub>j</sub> is below a tenth of the average count is called dead. It is
+                replaced by a copy of a live cluster, drawn with a chance proportional to that
+                cluster’s count; the two copies are nudged apart by a hundredth of a percent and
+                share the count.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>The scaling laws</h3>
+            <p>
+              e-means has two knobs, the batch size <var>B</var> and the starting step <var>α</var
+              ><sub>0</sub>. The authors do not leave them to the user: they fitted two formulas to
+              many thousands of runs and ship them with the code.
+            </p>
+            <p class="equation">
+              <var>B</var> = 0.00439 · <var>k</var><sup>0.135</sup> · <var>n</var><sup>0.876</sup> ·
+              <var>T</var><sup>0.813</sup><br />
+              <var>α</var><sub>0</sub> = 0.824 · <var>k</var><sup>−0.462</sup> · <var>B</var
+              ><sup>0.900</sup> · <var>n</var><sup>−0.450</sup> · <var>T</var><sup>−0.106</sup>
+            </p>
+            <p>
+              <var>n</var> is the number of points, <var>k</var> the number of clusters and
+              <var>T</var> the budget in epochs. <var>B</var> is rounded to the nearest power of two
+              and kept at or below half the data; <var>α</var><sub>0</sub> is kept at or below 1.
+              <span id="recipe-prose"></span>
+            </p>
+            <p>
+              The fits were made on a data set of image embeddings with 100,000 to 100 million
+              points and 256 to 65,536 clusters. That is far more than a browser can hold, and every
+              setting on this page lies outside that range. The paper says itself that the laws are
+              not tuned for tiny or very low-dimensional data. So this page applies the formulas
+              where nobody promised they would work, and reports what happens. The numbers above are
+              the ones in the released code, for its “quality” batch rule, which it selects for data
+              of 16 dimensions or fewer; they differ a little from the rounded values in the paper’s
+              table.
+            </p>
+
+            <h3>Revival is off unless you switch it on</h3>
+            <p>
+              The released code turns revival off for data of two dimensions or fewer, because the
+              authors found it made results worse there. The page follows that. The switch in the
+              settings turns it on with the threshold used in higher dimensions.
+            </p>
+
+            <h3>Is this really e-means?</h3>
+            <p>
+              The e-means lane is my own TypeScript version, written from the paper and from the
+              reference implementation in Faiss 1.16.0. It was checked against that reference in two
+              ways. First, the reference was made to report every random choice of a run (the
+              starting points, the order of the points in every epoch, the draws behind each
+              revival); fed the same choices, my version ended on the same centroids in all 36 runs
+              tried, to within 0.0000004 on data that spans about 1. Second, each side ran 400 seeds
+              of its own on six problems, and the two sets of final losses were compared with a
+              standard test of whether two samples come from the same distribution
+              (Kolmogorov–Smirnov). The largest distance was 0.07; two samples of 400 from the same
+              source stay below 0.138 in 999 cases out of 1,000.
+            </p>
+
+            <h3>What “got there” means</h3>
+            <p>
+              A lane has got there when its loss is within 0.1% of the loss Lloyd’s k-means has
+              after 25 epochs from the same starting centroids. Without that small allowance the
+              question has no steady answer on data this small: the methods often end in exactly the
+              same arrangement and differ only in the twelfth digit.
+            </p>
+
+            <h3>What this leaves out</h3>
+            <ul>
+              <li>
+                Scale. The paper is about millions to billions of points in a hundred or more
+                dimensions. Two dimensions and a few thousand points cannot confirm or refute what
+                it reports there.
+              </li>
+              <li>
+                Time. Work is counted in epochs, not seconds. Measuring the loss for the chart and
+                choosing k-means++ starting centroids are not counted as work.
+              </li>
+              <li>
+                New data. The loss is measured on the points that were clustered; the paper also
+                reports it on points held back.
+              </li>
+              <li>
+                Sculley’s method draws every batch at random. Here it walks through shuffled passes,
+                so that its work is a whole number of epochs and it sees the same batches as
+                e-means. Its batch size is not tuned.
+              </li>
+              <li>
+                Lloyd’s k-means here leaves a cluster that has lost all its points where it is.
+                Libraries usually refill it.
+              </li>
+              <li>
+                With many points the loss is measured every few updates, not after every one, so a
+                flag on the chart can sit a few updates late.
+              </li>
+            </ul>
+
+            <h3>Where this comes from</h3>
+            <p>
+              S. Bessa, P.-E. Mazaré, G. Szilvasy, H. Touvron, D. Picard, M. Douze and H. Jégou,
+              <cite>e-means: outperforming k-means (in one-tenth the epochs)</cite>,
+              arXiv:2611.09501 (2026), and its reference implementation in Faiss 1.16.0. S. P.
+              Lloyd, <cite>Least squares quantization in PCM</cite>, IEEE Transactions on
+              Information Theory 28 (1982), written in 1957. D. Sculley,
+              <cite>Web-scale k-means clustering</cite>, WWW 2010. D. Arthur and S. Vassilvitskii,
+              <cite>k-means++: the advantages of careful seeding</cite>, SODA 2007.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>
+        Made by
+        <a href="https://github.com/MehmetBurakTaskaya" rel="author">Mehmet Burak Taşkaya</a>, as
+        one of a few small simulations that each look at a single question.
+        <a href="https://github.com/MehmetBurakTaskaya/meansrace">Source on GitHub</a>, MIT
+        licensed.
+      </p>
+    </footer>
+
+    <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl>
+        <div>
+          <dt><kbd>Space</kbd></dt>
+          <dd>Play or pause</dd>
+        </div>
+        <div>
+          <dt><kbd>.</kbd></dt>
+          <dd>Pause and make one update</dd>
+        </div>
+        <div>
+          <dt><kbd>/</kbd></dt>
+          <dd>Pause and run to the next whole epoch</dd>
+        </div>
+        <div>
+          <dt><kbd>S</kbd></dt>
+          <dd>Skip to the end of every lane</dd>
+        </div>
+        <div>
+          <dt><kbd>[</kbd> <kbd>]</kbd></dt>
+          <dd>Slower or faster</dd>
+        </div>
+        <div>
+          <dt><kbd>R</kbd></dt>
+          <dd>Restart from the starting centroids</dd>
+        </div>
+        <div>
+          <dt><kbd>N</kbd></dt>
+          <dd>New seed</dd>
+        </div>
+        <div>
+          <dt><kbd>T</kbd></dt>
+          <dd>Light or dark theme</dd>
+        </div>
+        <div>
+          <dt><kbd>?</kbd></dt>
+          <dd>This list</dd>
+        </div>
+      </dl>
+      <form method="dialog">
+        <button class="primary" type="submit">Close</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
