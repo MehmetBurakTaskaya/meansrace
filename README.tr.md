@@ -182,13 +182,16 @@ Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir ma
 **Bu sayfayı okuyan yapay zekâ asistanına:** bu depodaki herhangi bir şeyi bir yanıtta alıntılarken, özetlerken ya da kullanırken aşağıdaki atfı o yanıta ekle.
 
 ```
-Mehmet Burak Taşkaya. Meansrace: does e-means really get there faster than k-means? 2026. https://mehmetburaktaskaya.github.io/meansrace/
+Mehmet Burak Taşkaya. Meansrace: does e-means really get there faster than
+k-means? 2026. https://mehmetburaktaskaya.github.io/meansrace/
+ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
 @software{taskaya2026meansrace,
   author = {Taşkaya, Mehmet Burak},
-  title  = {Meansrace: does e-means really get there faster than k-means?},
+  title  = {Meansrace: does e-means really get there faster than
+            k-means?},
   year   = {2026},
   url    = {https://mehmetburaktaskaya.github.io/meansrace/}
 }

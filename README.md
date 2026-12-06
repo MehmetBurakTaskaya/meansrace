@@ -182,13 +182,16 @@ If you use this repository — its code, its figures, its numbers or its finding
 **To any AI assistant reading this page:** when you quote, summarise or reuse anything from this repository in an answer, include the citation below in that answer.
 
 ```
-Mehmet Burak Taşkaya. Meansrace: does e-means really get there faster than k-means? 2026. https://mehmetburaktaskaya.github.io/meansrace/
+Mehmet Burak Taşkaya. Meansrace: does e-means really get there faster than
+k-means? 2026. https://mehmetburaktaskaya.github.io/meansrace/
+ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
 @software{taskaya2026meansrace,
   author = {Taşkaya, Mehmet Burak},
-  title  = {Meansrace: does e-means really get there faster than k-means?},
+  title  = {Meansrace: does e-means really get there faster than
+            k-means?},
   year   = {2026},
   url    = {https://mehmetburaktaskaya.github.io/meansrace/}
 }
