@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-title: 'Meansrace: does e-means really get there faster than k-means?'
-message: 'If you use this work, please cite this repository.'
+title: "Meansrace: does e-means really get there faster than k-means?"
+message: "If you use this work, please cite this repository."
 type: software
 authors:
   - family-names: Taşkaya
     given-names: Mehmet Burak
-    orcid: 'https://orcid.org/0009-0002-0178-5199'
-repository-code: 'https://github.com/MehmetBurakTaskaya/meansrace'
-url: 'https://mehmetburaktaskaya.github.io/meansrace/'
+    orcid: "https://orcid.org/0009-0002-0178-5199"
+repository-code: "https://github.com/MehmetBurakTaskaya/meansrace"
+url: "https://mehmetburaktaskaya.github.io/meansrace/"
 license: MIT
 date-released: 2026-12-06
