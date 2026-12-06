@@ -247,6 +247,17 @@ h1 {
   color: var(--muted);
 }
 
+.deck-finding {
+  max-width: 38rem;
+  margin-top: 0.95rem;
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--lane-3);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
 /* Layout: the stage with the settings beside it, the panels underneath across both. */
 
 .layout {

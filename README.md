@@ -6,6 +6,8 @@
 
 ![Three lanes clustering the same two blobs of points from the same starting centroids; the centroids of the two mini-batch lanes move at once while Lloyd's k-means waits for a full pass, and the chart below draws the loss of all three against epochs of work](docs/media/hero.gif)
 
+**Which one is faster: e-means, clearly.** Over 300 random starts per data set it reached Lloyd's twenty-five-epoch loss in a median of 1.5 to 2.5 epochs, against 7 to 22 for Lloyd itself, and mini-batch k-means never got there at all in most starts on three of the five sets. What it does not do is rescue a bad start: it lands in roughly the same places as Lloyd, just far sooner.
+
 **Live demo: [mehmetburaktaskaya.github.io/meansrace](https://mehmetburaktaskaya.github.io/meansrace/)**
 
 ## Why I built this
@@ -107,7 +109,11 @@ All figures are from `npm run measure` on this implementation. Unless stated oth
 
    Median epochs to reach Lloyd's 25-epoch loss.
 
+   ![Median epochs each method needs to reach the loss Lloyd has after twenty-five, for each data set, with the middle half of the starts drawn as a bar](docs/media/epochs-to-target.svg)
+
 2. **After 5 epochs e-means is more often below Lloyd's 25-epoch loss than above it.** On the two blobs it ended lower than Lloyd from the same start in 69% of runs, level (within 0.1%) in 14% and higher in 17%. On uniform noise the split was 67 / 7 / 26, on the large cloud 75 / 8 / 18, on the unequal blobs 40 / 39 / 21 and on the elongated clusters 24 / 64 / 12. Mini-batch k-means ended higher than Lloyd in 58% to 97% of runs.
+
+   ![For each data set, the share of starts where e-means and mini-batch k-means end below, level with, or above the loss Lloyd reaches in twenty-five epochs from the same start](docs/media/where-it-ends.svg)
 
 3. **It does not rescue a bad start.** Counting the runs that ended more than 10% above the lowest loss any run reached, e-means and Lloyd are close: 26% against 27% on the two blobs, 97% against 98% on the unequal blobs (where random starting points almost never put one centroid in each blob), 53% against 60% on the large cloud. Only on the elongated clusters is there a clear gap, 16% against 26%. A claim that e-means gets stuck far less often does not show up in these problems; what shows up is that it gets to roughly the same places much sooner.
 

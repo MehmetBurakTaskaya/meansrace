@@ -28,7 +28,8 @@
     "format": "prettier --write .",
     "measure": "tsx scripts/measure.ts",
     "validate": "tsx scripts/validate.ts",
-    "capture": "node scripts/capture.mjs"
+    "capture": "node scripts/capture.mjs",
+    "figures": "tsx scripts/figures.ts"
   },
   "homepage": "https://mehmetburaktaskaya.github.io/meansrace/",
   "repository": {

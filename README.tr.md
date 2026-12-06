@@ -6,6 +6,8 @@
 
 ![Üç şerit aynı iki nokta öbeğini aynı başlangıç merkezlerinden kümeliyor; iki mini-batch şeridinin merkezleri hemen hareket ederken Lloyd'un k-means'i tam bir geçişi bekliyor, alttaki grafik üçünün kaybını epoch cinsinden işe karşı çiziyor](docs/media/hero.gif)
 
+**Hangisi daha hızlı: açık ara e-means.** Veri seti başına 300 rastgele başlangıçta, Lloyd'un yirmi beş epoch sonundaki kaybına medyan 1,5–2,5 epoch'ta ulaştı; Lloyd'un kendisi aynı yere 7–22 epoch'ta vardı, mini-batch k-means ise beş veri setinin üçünde başlangıçların çoğunda oraya hiç varamadı. Yapmadığı şey kötü bir başlangıcı kurtarmak: aşağı yukarı Lloyd'un vardığı yerlere varıyor, sadece çok daha erken.
+
 **Canlı demo: [mehmetburaktaskaya.github.io/meansrace](https://mehmetburaktaskaya.github.io/meansrace/)**
 
 ## Neden yaptım
@@ -107,7 +109,11 @@ Bütün sayılar bu uygulama üzerinde `npm run measure` çıktısından. Aksi s
 
    Lloyd'un 25 epoch'luk kaybına ulaşmak için medyan epoch sayısı.
 
+   ![Her veri seti için, her yöntemin Lloyd'un yirmi beş epoch sonundaki kaybına ulaşması için gereken medyan epoch sayısı; çubuk başlangıçların ortadaki yarısını gösteriyor](docs/media/epochs-to-target.svg)
+
 2. **5 epoch sonunda e-means, Lloyd'un 25 epoch'luk kaybının üstünde olmaktan çok altında.** İki öbekte aynı başlangıçtan koşuların %69'unda Lloyd'dan düşük, %14'ünde aynı düzeyde (%0,1 içinde), %17'sinde yüksek bitirdi. Düzgün gürültüde dağılım 67 / 7 / 26, büyük bulutta 75 / 8 / 18, eşit olmayan öbeklerde 40 / 39 / 21, uzun kümelerde 24 / 64 / 12 oldu. Mini-batch k-means koşuların %58 ile %97'sinde Lloyd'dan yüksek bitirdi.
+
+   ![Her veri seti için, e-means ve mini-batch k-means'in aynı başlangıçtan giden Lloyd'un yirmi beş epoch sonundaki kaybının altında, aynı seviyesinde ya da üstünde biten başlangıçlarının oranı](docs/media/where-it-ends.svg)
 
 3. **Kötü bir başlangıcı kurtarmıyor.** Herhangi bir koşunun ulaştığı en düşük kaybın %10'dan fazla üstünde biten koşular sayıldığında e-means ile Lloyd birbirine yakın: iki öbekte %26'ya karşı %27, eşit olmayan öbeklerde %97'ye karşı %98 (burada rastgele başlangıç noktaları neredeyse hiçbir zaman her öbeğe bir merkez düşürmüyor), büyük bulutta %53'e karşı %60. Belirgin fark yalnızca uzun kümelerde var: %16'ya karşı %26. e-means'in kötü düzenlere çok daha seyrek takıldığı yolunda bir iddia bu problemlerde görünmüyor; görünen, aşağı yukarı aynı yerlere çok daha erken vardığı.
 

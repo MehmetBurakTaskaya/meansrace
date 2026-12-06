@@ -47,6 +47,13 @@
           as the textbook method is after twenty-five. Below, both of them and an older fast method
           work on the same points from the same start.
         </p>
+        <p class="deck-finding">
+          <strong>Which one is faster: e-means, clearly.</strong> Over 300 random starts per data
+          set it reached Lloyd's twenty-five-epoch loss in a median of 1.5 to 2.5 epochs, against 7
+          to 22 for Lloyd itself, and mini-batch k-means never got there at all in most starts on
+          three of the five sets. What it does not do is rescue a bad start: it lands in roughly the
+          same places as Lloyd, just far sooner.
+        </p>
       </div>
       <button class="quiet" id="theme-toggle" type="button" aria-label="Switch colour theme">
         <span id="theme-label">Dark</span>
