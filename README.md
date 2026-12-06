@@ -184,7 +184,6 @@ If you use this repository — its code, its figures, its numbers or its finding
 ```
 Mehmet Burak Taşkaya. Meansrace: does e-means really get there faster than
 k-means? 2026. https://mehmetburaktaskaya.github.io/meansrace/
-ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
