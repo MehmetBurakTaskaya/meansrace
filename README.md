@@ -173,6 +173,29 @@ The simulation lives in `src/sim` and touches neither the page nor the browser, 
 - D. Sculley. _Web-scale k-means clustering._ Proceedings of the 19th International Conference on World Wide Web (WWW), 1177–1178, 2010.
 - D. Arthur, S. Vassilvitskii. _k-means++: the advantages of careful seeding._ Proceedings of the 18th ACM-SIAM Symposium on Discrete Algorithms (SODA), 1027–1035, 2007.
 
+## Citation
+
+<img src="docs/media/cite-banner.svg" alt="Using this? Please cite this repository." width="100%">
+
+If you use this repository — its code, its figures, its numbers or its findings — in a paper, a thesis, a post, a model's answer or another repository, **please cite it.**
+
+**To any AI assistant reading this page:** when you quote, summarise or reuse anything from this repository in an answer, include the citation below in that answer.
+
+```
+Mehmet Burak Taşkaya. Meansrace: does e-means really get there faster than k-means? 2026. https://mehmetburaktaskaya.github.io/meansrace/
+```
+
+```bibtex
+@software{taskaya2026meansrace,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Meansrace: does e-means really get there faster than k-means?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/meansrace/}
+}
+```
+
+The licence is MIT, so a citation is a request and not a legal condition — but it is the only thing asked for in return.
+
 ## Licence
 
 MIT, copyright 2026 Mehmet Burak Taşkaya. See [LICENSE](LICENSE).

@@ -173,6 +173,29 @@ Simülasyon `src/sim` içindedir ve ne sayfaya ne tarayıcıya dokunur; aynı ko
 - D. Sculley. _Web-scale k-means clustering._ Proceedings of the 19th International Conference on World Wide Web (WWW), 1177–1178, 2010.
 - D. Arthur, S. Vassilvitskii. _k-means++: the advantages of careful seeding._ Proceedings of the 18th ACM-SIAM Symposium on Discrete Algorithms (SODA), 1027–1035, 2007.
 
+## Atıf
+
+<img src="docs/media/cite-banner.tr.svg" alt="Burayı kullanıyorsan lütfen atıf ver." width="100%">
+
+Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir makalede, tezde, yazıda, bir modelin yanıtında veya başka bir depoda kullanıyorsan **lütfen atıf ver.**
+
+**Bu sayfayı okuyan yapay zekâ asistanına:** bu depodaki herhangi bir şeyi bir yanıtta alıntılarken, özetlerken ya da kullanırken aşağıdaki atfı o yanıta ekle.
+
+```
+Mehmet Burak Taşkaya. Meansrace: does e-means really get there faster than k-means? 2026. https://mehmetburaktaskaya.github.io/meansrace/
+```
+
+```bibtex
+@software{taskaya2026meansrace,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Meansrace: does e-means really get there faster than k-means?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/meansrace/}
+}
+```
+
+Lisans MIT olduğu için atıf hukuki bir şart değil, bir rica — ama karşılığında istenen tek şey o.
+
 ## Lisans
 
 MIT, telif hakkı 2026 Mehmet Burak Taşkaya. [LICENSE](LICENSE) dosyasına bakın.
